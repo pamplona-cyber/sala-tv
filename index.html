@@ -333,6 +333,7 @@ function mover(k){
  if(m)m.focus({preventScroll:true});
 }
 function voltar(){if(popAberto)return;if(atual==='clientes'&&clSel>=0){clSel=-1;clRender();foco($('clientes'));return}ir('inicio')}
+window.salaBack=voltar;window.salaHome=function(){ir('inicio')};
 function tecla(k){if(k.indexOf('Arrow')===0){mover(k);return 1}
  if(k==='Escape'||k==='Backspace'||k==='GoBack'){voltar();return 1}return 0}
 document.addEventListener('keydown',e=>{if(tecla(e.key))e.preventDefault()});
