@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sala TV</title>
+<meta name="claude:search" content="Tela da TV do Estúdio Sala: início com relógio, clima e atalhos (próxima montagem, sessão, PGM, apps, clientes); sessão como grande aviso 'sessão em andamento' com regressivo menor e pop-up de encerrar ou adicionar tempo no fim; planta da próxima montagem com cliente, projeto e horário; PGM em tela cheia. Verde do estúdio, navegação pelo controle. Dados de exemplo.">
+<style>
+/* Estúdio Sala · tela da TCL (Android TV). Palco 1280x720 escalado. Vanilla, leve. */
+@font-face{font-family:Poppins;src:url(p500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Poppins;src:url(p700.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Open Sans";src:url(os.woff2) format("woff2");font-weight:400 600}
+:root{color-scheme:dark;--preto:#151614;--sup:#20231d;--sup2:#282c23;--linha:#3a3d33;--creme:#f4f1eb;--fraco:#aeb3a2;--verde:#314906;--claro:#a9c07a;--amarelo:#f9d56e;--rec:#e5484d}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--preto);color:var(--creme);font:400 22px/1.4 "Open Sans",sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Poppins,sans-serif;font-weight:700;line-height:1.05}
+button{font:600 22px "Open Sans",sans-serif;color:inherit;background:none;border:0;text-align:left;cursor:pointer}
+button:focus{outline:none}
+svg{display:block}
+#caixa{position:relative;overflow:hidden;margin:0 auto}
+#palco{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:var(--preto);overflow:hidden}
+.tela{position:absolute;left:0;top:0;width:1280px;height:720px;display:none}
+.tela.on{display:block}
+.abs{position:absolute}
+.fraco{color:var(--fraco)}
+.num{font-variant-numeric:tabular-nums}
+.logo{position:absolute;left:52px;top:38px;width:120px;height:auto}
+.ex{position:absolute;right:48px;bottom:16px;font-size:15px;color:var(--fraco)}
+.bola{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--rec);margin-right:12px;vertical-align:-1px;animation:pisca 1.6s infinite}
+@keyframes pisca{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="caixa"><div id="palco">
+
+<!-- ======================= INÍCIO ======================= -->
+<style>
+#inicio{background:url(fundo.jpg) center/cover}
+#inicio .veu{left:0;top:0;width:1280px;height:720px;background:linear-gradient(90deg,rgba(14,15,12,.95),rgba(14,15,12,.55) 52%,rgba(14,15,12,.1)),linear-gradient(0deg,rgba(14,15,12,.97) 18%,rgba(14,15,12,0) 56%)}
+#clima{right:52px;top:40px;text-align:right}
+#clima b{display:block;font:700 54px/1 Poppins,sans-serif}
+#clima span{font-size:22px;color:var(--fraco)}
+#hora{left:48px;top:140px;font:700 184px/1 Poppins,sans-serif;letter-spacing:-7px}
+#data{left:56px;top:342px;font-size:28px;text-transform:capitalize}
+#estado{left:56px;top:386px;font:700 34px/1 Poppins,sans-serif;color:var(--claro)}
+.tiles{left:52px;top:470px;width:1008px;display:grid;grid-template-columns:repeat(4,1fr);grid-gap:16px}
+.tile{height:172px;border-radius:16px;background:rgba(32,35,29,.82);padding:18px;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;overflow:hidden}
+.tile .ic{width:44px;height:44px;flex:none;stroke:var(--claro);stroke-width:2;fill:none}
+.tile b{font:700 25px/1.05 Poppins,sans-serif}
+.tile small{font-size:17px;color:var(--fraco);line-height:1.25}
+.tile:focus{background:var(--claro);border-color:#fff}
+.tile:focus .ic{stroke:#0f1a04}
+.tile:focus b,.tile:focus small{color:#0f1a04}
+#t-clientes{left:1076px;top:474px;width:152px;height:168px;border-radius:16px;background:rgba(32,35,29,.6);border:3px solid transparent;padding:20px;display:flex;flex-direction:column}
+#t-clientes .ic{width:28px;height:28px;stroke:var(--fraco);stroke-width:2;fill:none}
+#t-clientes b{font:700 23px/1.05 Poppins,sans-serif;margin-top:auto;color:var(--fraco)}
+#t-clientes:focus{background:var(--claro);border-color:#fff}
+#t-clientes:focus .ic,#t-clientes:focus b{stroke:#0f1a04;color:#0f1a04}
+</style>
+<section class="tela" id="inicio">
+<div class="abs veu"></div>
+<img class="logo" src="logo.png" alt="Sala">
+<div class="abs" id="clima"><b class="num">29°</b><span>Fortaleza</span></div>
+<div class="abs num" id="hora"></div>
+<div class="abs" id="data"></div>
+<h1 class="abs" id="estado"></h1>
+<div class="abs tiles" id="tiles"></div>
+<button class="abs" id="t-clientes" data-tile="clientes"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><b>clientes.</b></button>
+<div class="ex">clima e sessão são exemplos</div>
+</section>
+
+<!-- ======================= SESSÃO ======================= -->
+<style>
+#sessao{background:var(--preto)}
+#sessao.fim{background:#2a1d05}
+#s-cli{left:52px;top:52px;font:700 40px/1.05 Poppins,sans-serif}
+#s-proj{left:52px;top:100px;font-size:24px;color:var(--fraco)}
+#s-grande{left:52px;top:214px;white-space:nowrap;font:700 98px/1 Poppins,sans-serif;letter-spacing:-3px}
+.fim #s-grande{color:var(--amarelo)}
+#s-reg{left:52px;top:372px;font:700 88px/1 Poppins,sans-serif;color:var(--claro)}
+.fim #s-reg{color:var(--amarelo)}
+#sessao.piscando #s-reg{animation:pisca .6s steps(1) infinite}
+#s-dir{right:52px;top:388px;text-align:right;font-size:25px;color:var(--fraco);line-height:1.5}
+#s-faixa{left:52px;top:560px;width:1176px;height:14px;border-radius:7px;background:var(--sup2);overflow:hidden}
+#s-faixa div{height:14px;background:var(--claro);width:0}
+.fim #s-faixa div{background:var(--amarelo)}
+#s-dica{left:52px;top:606px;font-size:20px;color:var(--fraco)}
+/* pop-up fim de sessão */
+#pop{left:0;top:0;width:1280px;height:720px;background:rgba(10,11,9,.82);display:none;z-index:8}
+#pop.on{display:block}
+#pop .card{position:absolute;left:290px;top:188px;width:700px;background:var(--sup);border-radius:22px;padding:44px 44px 40px;text-align:center}
+#pop h2{font-size:42px}
+#pop p{color:var(--fraco);font-size:24px;margin-top:10px}
+#pop .linha{display:flex;gap:16px;justify-content:center;margin-top:34px}
+#pop button{flex:1;height:84px;border-radius:14px;background:var(--sup2);border:3px solid transparent;font:700 26px Poppins,sans-serif;text-align:center;display:flex;align-items:center;justify-content:center}
+#pop button.pri{background:var(--claro);color:#0f1a04}
+#pop button:focus{border-color:#fff;background:var(--claro);color:#0f1a04}
+#pop .opts,#pop .custom{display:none}
+#pop.add .linha{display:none}
+#pop.add .opts{display:flex;flex-wrap:wrap}
+#pop.custom2 .opts{display:none}
+#pop.custom2 .custom{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:34px}
+#pop .custom .v{font:700 44px Poppins,sans-serif;min-width:150px}
+#pop .custom button{flex:none;width:84px}
+</style>
+<section class="tela" id="sessao">
+<div class="abs" id="s-cli"></div>
+<div class="abs" id="s-proj"></div>
+<h1 class="abs" id="s-grande"></h1>
+<div class="abs num" id="s-reg" role="timer"></div>
+<div class="abs num" id="s-dir"></div>
+<div class="abs" id="s-faixa"><div></div></div>
+<div class="abs" id="s-dica">‹ voltar no controle</div>
+<div class="abs" id="pop"><div class="card">
+  <h2 id="pop-t">Tempo encerrado</h2><p id="pop-p">A sessão chegou ao fim do horário contratado.</p>
+  <div class="linha"><button id="pop-enc">Encerrar agora</button><button class="pri" id="pop-add">Adicionar tempo</button></div>
+  <div class="opts linha" style="flex-wrap:wrap">
+    <button data-add="30">30 min</button><button data-add="60">1 hora</button><button data-add="120">2 horas</button><button id="pop-pers">Personalizado</button>
+  </div>
+  <div class="custom"><button id="c-menos">−</button><span class="v num" id="c-val">30 min</span><button id="c-mais">+</button><button class="pri" id="c-ok" style="width:auto;padding:0 28px">Adicionar</button></div>
+</div></div>
+<div class="ex">cliente, projeto e horário são exemplos</div>
+</section>
+
+<!-- ======================= MONTAGEM ======================= -->
+<style>
+#montagem{background:var(--preto)}
+#m-topo{left:200px;top:38px;right:52px}
+#m-cli{font:700 38px/1.05 Poppins,sans-serif}
+#m-proj{color:var(--fraco);font-size:23px;margin-top:4px}
+#m-data{font-size:23px;color:var(--creme);margin:2px 0}
+#planta{left:52px;top:150px;width:700px;height:442px}
+#planta text{font:600 15px "Open Sans";fill:var(--fraco)}
+#m-info{left:792px;top:148px;width:436px}
+#m-info .rot{color:var(--fraco);font-size:21px}
+#m-info .q{font:700 46px/1 Poppins,sans-serif;color:var(--amarelo);margin:4px 0 4px}
+#m-info .fmt{font:700 27px/1.1 Poppins,sans-serif;margin-bottom:18px}
+#m-conta{color:var(--fraco);font-size:19px;margin-bottom:6px}
+.item{display:flex;align-items:center;width:100%;min-height:48px;padding:5px 14px;margin:0 -14px;border-radius:12px;font-weight:400;font-size:21px}
+.item .ic{width:24px;height:24px;flex:none;margin-right:14px;stroke:var(--fraco);stroke-width:2;fill:none}
+.item.ok{color:var(--fraco)}.item.ok .ic{stroke:var(--claro)}
+.item:focus{background:var(--claro);color:#0f1a04}.item:focus .ic{stroke:#0f1a04}
+#m-bot{left:52px;top:630px}
+#m-bot button{height:60px;border-radius:14px;background:var(--sup);border:3px solid transparent;display:flex;align-items:center;gap:10px;padding:0 24px;font-weight:600}
+#m-bot .ic{width:24px;height:24px;stroke:var(--claro);stroke-width:2;fill:none}
+#m-bot button:focus{background:var(--claro);border-color:#fff;color:#0f1a04}#m-bot button:focus .ic{stroke:#0f1a04}
+</style>
+<section class="tela" id="montagem">
+<img class="logo" src="logo.png" alt="Sala">
+<div class="abs" id="m-topo"><div id="m-cli"></div><div id="m-proj"></div></div>
+<svg class="abs" id="planta" viewBox="0 0 640 400" role="img" aria-label="Planta da sala vista de cima"></svg>
+<div class="abs" id="m-info"><div class="rot">agendada para</div><div id="m-data"></div><div class="q num" id="m-hora"></div><div class="fmt" id="m-fmt"></div><div id="m-conta"></div><div id="lista"></div></div>
+<div class="abs" id="m-bot"><button data-ir="inicio"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Início</button></div>
+<div class="ex">montagem e checklist são exemplos</div>
+</section>
+
+<!-- ======================= PGM ======================= -->
+<style>
+#pgm{background:url(pgm.jpg) center/cover}
+#pgm .faixa{left:0;bottom:0;width:1280px;padding:80px 52px 36px;background:linear-gradient(0deg,rgba(14,15,12,.92),rgba(14,15,12,0));display:flex;justify-content:space-between;align-items:center;font:700 40px/1 Poppins,sans-serif}
+#pgm button{position:absolute;left:0;top:0;width:1280px;height:720px;border:0}
+</style>
+<section class="tela" id="pgm">
+<div class="abs num faixa"><span><span class="bola"></span><span id="p-reg"></span></span><span id="p-cli"></span></div>
+<button data-ir="inicio" aria-label="Voltar"></button>
+</section>
+
+<!-- ======================= CLIENTES ======================= -->
+<style>
+#clientes{background:var(--preto)}
+#cl-titulo{left:200px;top:44px;font-size:40px}
+#cl-grid{left:52px;top:150px;width:1176px;display:grid;grid-template-columns:repeat(4,1fr);grid-gap:20px}
+.cl-card{height:368px;border-radius:20px;background:var(--sup);border:4px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;padding:24px}
+.cl-card .mono{width:148px;height:148px;border-radius:50%;background:var(--verde);color:#fff;font:700 52px Poppins,sans-serif;display:flex;align-items:center;justify-content:center}
+.cl-card b{font:700 27px/1.12 Poppins,sans-serif}
+.cl-card:focus{border-color:#fff;background:var(--sup2)}
+.cl-card:focus .mono{background:var(--claro);color:#0f1a04}
+.cl-opc{height:200px;border-radius:18px;background:var(--sup);border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px;font:700 24px/1.1 Poppins,sans-serif}
+.cl-opc .ic{width:50px;height:50px;stroke:var(--claro);stroke-width:2;fill:none}
+.cl-opc:focus{border-color:#fff;background:var(--claro);color:#0f1a04}.cl-opc:focus .ic{stroke:#0f1a04}
+#cl-bot{left:52px;top:636px}
+#cl-bot button{height:60px;border-radius:14px;background:var(--sup);border:3px solid transparent;display:flex;align-items:center;gap:10px;padding:0 24px;font-weight:600}
+#cl-bot .ic{width:24px;height:24px;stroke:var(--claro);stroke-width:2;fill:none}
+#cl-bot button:focus{background:var(--claro);border-color:#fff;color:#0f1a04}#cl-bot button:focus .ic{stroke:#0f1a04}
+</style>
+<section class="tela" id="clientes">
+<img class="logo" src="logo.png" alt="Sala">
+<h2 class="abs" id="cl-titulo">Clientes</h2>
+<div class="abs" id="cl-grid"></div>
+<div class="abs" id="cl-bot"><button id="cl-voltar"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>Voltar</span></button></div>
+<div class="ex">clientes e mídias são exemplos</div>
+</section>
+
+</div></div>
+
+<style>
+#remoto{display:none;padding:20px 14px;text-align:center;font-size:15px;color:var(--fraco)}
+#remoto .g{display:grid;grid-template-columns:repeat(3,74px);grid-gap:10px;justify-content:center;margin:14px 0}
+#remoto button{height:58px;border-radius:29px;background:var(--sup);text-align:center;color:var(--creme);font-size:18px}
+#remoto .c{background:var(--claro);color:#0f1a04}
+.pe #remoto{display:block}
+</style>
+<div id="remoto"><p>Controle de teste. Deite o celular para a tela cheia.</p>
+<div class="g"><span></span><button data-k="ArrowUp">↑</button><span></span>
+<button data-k="ArrowLeft">←</button><button class="c" data-k="Enter">OK</button><button data-k="ArrowRight">→</button>
+<button data-k="Escape" style="font-size:14px">voltar</button><button data-k="ArrowDown">↓</button><span></span></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id), MIN=60000, now=()=>Date.now();
+const d2=n=>(n<10?'0':'')+n;
+const hhmm=d=>d2(d.getHours())+':'+d2(d.getMinutes());
+const relogio=ms=>{const s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600);return (h?h+':'+d2(Math.floor(s/60)%60):Math.floor(s/60))+':'+d2(s%60)};
+const curto=ms=>{const m=Math.max(0,Math.ceil(ms/MIN));return m<60?m+' min':Math.floor(m/60)+'h'+(m%60?d2(m%60):'')};
+const ICON={montagem:'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 10h16M10 10v10"/>',sessao:'<circle cx="12" cy="13" r="8"/><path d="M12 13V8M9 2h6"/>',pgm:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M11 8l4 2.5-4 2.5z"/>',apps:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'};
+
+/* ---- dados de exemplo (depois vêm do painel do estúdio) ---- */
+const SESINFO={cliente:'Dois Dedos de Teologia',projeto:'Episódio 128 · mesacast'};
+const CAMS3=[[320,335,-90],[130,290,-34],[510,290,-146]];
+const FORMATOS=[
+ {nome:'fala para a câmera',cams:[[320,320,-90],[170,285,-48]],cad:[[320,120]],lista:['1 cadeira','teleprompter na câmera 1','lapela com bateria','2 câmeras na ATEM','luz da ripada']},
+ {nome:'entrevista a dois',cams:CAMS3,pol:[[250,100,20],[390,100,-20]],lista:['2 poltronas','2 lapelas com bateria','3 câmeras na ATEM','abajur aceso','luz da ripada']},
+ {nome:'podcast de mesa',cams:CAMS3,mesa:[320,160],cad:[[280,108],[360,108],[280,212],[360,212]],lista:['mesa no centro','4 cadeiras','4 microfones com braço','3 câmeras na ATEM','luz da ripada']},
+ {nome:'videoaula',cams:[[280,325,-90],[460,295,-136]],cad:[[280,125]],tv:[430,62],lista:['TV no pedestal','slides testados','lapela com bateria','2 câmeras na ATEM','teleprompter']}
+];
+/* próxima montagem = próxima sessão agendada (vem do painel) */
+const qd=new Date();qd.setHours(19,30,0,0);if(qd.getTime()<now())qd.setDate(qd.getDate()+1);
+const PROX={cliente:'PodEquilibrar',projeto:'#42 · entrevista a dois',fmt:1,quando:qd.getTime()};
+const feitos={0:true,1:true,2:true};
+/* clientes (vitrine) */
+const CLIENTES=[
+ {nome:'PodMiAu',mono:'PM',opc:['Vinheta de abertura','Still / logo','Vídeo em loop','Animação']},
+ {nome:'Dois Dedos de Teologia',mono:'DD',opc:['Vinheta de abertura','Still / logo','Patrocinadores']},
+ {nome:'MMA com Oswaldo',mono:'MO',opc:['Vinheta','Still / logo','Animação de entrada']},
+ {nome:'Outsider Cast',mono:'OC',opc:['Vinheta','Still / logo','Vídeo em loop']}
+];
+let clSel=-1;
+function icOpc(o){return /deo|loop|Patroc/i.test(o)?'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M11 8l4 2.5-4 2.5z"/>':/Still|logo/i.test(o)?'<rect x="3" y="4" width="18" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/>':/Anima/i.test(o)?'<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>':'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 9v11"/>'}
+function clRender(){
+ if(clSel<0){$('cl-titulo').textContent='Clientes';
+  $('cl-grid').innerHTML=CLIENTES.map(function(c,i){return '<button class="cl-card" data-cl="'+i+'"><span class="mono">'+c.mono+'</span><b>'+c.nome+'</b></button>'}).join('')}
+ else{var c=CLIENTES[clSel];$('cl-titulo').textContent=c.nome;
+  $('cl-grid').innerHTML=c.opc.map(function(o){return '<button class="cl-opc" data-op="'+o+'"><svg class="ic" viewBox="0 0 24 24">'+icOpc(o)+'</svg>'+o+'</button>'}).join('')}
+}
+
+/* ---- sessão atual (regressivo preso ao horário) ---- */
+let SES=null;try{SES=JSON.parse(localStorage.getItem('sala-ses'))}catch(e){}
+if(!SES||!SES.fim||now()>SES.fim+3*60*MIN)SES={ini:now()-70*MIN,fim:now()+50*MIN};
+const guarda=()=>{try{localStorage.setItem('sala-ses',JSON.stringify(SES))}catch(e){}};
+let cval=30, popAberto=false;
+
+/* ---- início ---- */
+const TILES=[['montagem','próxima montagem','t-prox'],['sessao','sessão','t-ses'],['pgm','PGM',''],['apps','apps','t-apps']];
+$('tiles').innerHTML=TILES.map(t=>'<button class="tile" data-tile="'+t[0]+'"><svg class="ic" viewBox="0 0 24 24">'+ICON[t[0]]+'</svg><b>'+t[1]+'</b>'+(t[2]?'<small id="'+t[2]+'"></small>':'')+'</button>').join('');
+
+/* ---- planta ---- */
+function planta(){
+ const f=FORMATOS[PROX.fmt],p=['<rect x="20" y="20" width="600" height="360" rx="4" fill="#20231d" stroke="#3a3d33" stroke-width="3"/>',
+ '<line x1="24" y1="22" x2="616" y2="22" stroke="#b0703f" stroke-width="7" stroke-dasharray="2 5"/>',
+ '<text x="320" y="46" text-anchor="middle">parede ripada</text><text x="34" y="368">entrada</text>'];
+ f.cams.forEach(c=>p.push('<path transform="translate('+c[0]+' '+c[1]+') rotate('+c[2]+')" d="M8 0L130 -38L130 38Z" fill="#a9c07a" opacity=".13"/>'));
+ if(f.mesa)p.push('<rect x="'+(f.mesa[0]-62)+'" y="'+(f.mesa[1]-34)+'" width="124" height="68" rx="6" fill="#8a5a32"/>');
+ (f.cad||[]).forEach(c=>p.push('<rect x="'+(c[0]-15)+'" y="'+(c[1]-15)+'" width="30" height="30" rx="8" fill="#f4f1eb"/>'));
+ (f.pol||[]).forEach(c=>p.push('<rect transform="translate('+c[0]+' '+c[1]+') rotate('+c[2]+')" x="-26" y="-23" width="52" height="46" rx="13" fill="#f4f1eb"/>'));
+ if(f.tv)p.push('<rect x="'+(f.tv[0]-46)+'" y="'+(f.tv[1]-1)+'" width="92" height="11" rx="2" fill="#f9d56e"/>');
+ f.cams.forEach((c,i)=>p.push('<circle cx="'+c[0]+'" cy="'+c[1]+'" r="17" fill="#a9c07a"/><text x="'+c[0]+'" y="'+(c[1]+6)+'" text-anchor="middle" style="fill:#151614;font-size:18px">'+(i+1)+'</text>'));
+ $('planta').innerHTML=p.join('');
+ $('m-cli').textContent=PROX.cliente;$('m-proj').textContent=PROX.projeto;$('m-fmt').textContent=f.nome;
+ $('lista').innerHTML=f.lista.map((t,i)=>'<button class="item" data-i="'+i+'"><svg class="ic" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>'+t+'</button>').join('');
+ marca();
+}
+function marca(){let n=0;[].forEach.call($('lista').children,(b,i)=>{const ok=!!feitos[i];b.classList.toggle('ok',ok);if(ok)n++});
+ $('m-conta').textContent=n===FORMATOS[PROX.fmt].lista.length?'tudo pronto. pode receber.':n+' de '+FORMATOS[PROX.fmt].lista.length+' prontos'}
+
+/* ---- relógio geral ---- */
+const DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const DIASC=['dom','seg','ter','qua','qui','sex','sáb'];
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function digitos(txt,el){el.innerHTML=txt.split('').map(x=>'<i'+(x===':'?' class="p"':'')+'>'+x+'</i>').join('')}
+function tic(){
+ const d=new Date(),rem=SES.fim-now(),acabou=rem<=0,over=now()-SES.fim,pq=new Date(PROX.quando);
+ // início
+ $('hora').textContent=hhmm(d);
+ $('data').textContent=DIAS[d.getDay()]+', '+d.getDate()+' '+MES[d.getMonth()];
+ $('estado').textContent=acabou?'sessão encerrando':'sessão em andamento';
+ $('t-prox').textContent=PROX.cliente+' · '+DIASC[pq.getDay()]+' '+hhmm(pq);
+ $('t-ses').textContent=SESINFO.cliente+' · '+(acabou?'no fim':'faltam '+curto(rem));
+ // sessão
+ $('s-cli').textContent=SESINFO.cliente;$('s-proj').textContent=SESINFO.projeto;
+ $('s-grande').textContent=acabou?'tempo encerrado':'sessão em andamento';
+ $('s-reg').textContent=acabou?'0:00:00':relogio(rem);
+ $('s-dir').innerHTML=acabou?'terminou '+hhmm(new Date(SES.fim)):'termina '+hhmm(new Date(SES.fim))+'<br>início '+hhmm(new Date(SES.ini));
+ const dur=Math.max(1,SES.fim-SES.ini);$('s-faixa').firstChild.style.width=Math.min(100,(now()-SES.ini)/dur*100)+'%';
+ $('sessao').classList.toggle('fim',acabou);
+ $('sessao').classList.toggle('piscando',acabou&&over<10000);
+ $('s-dica').style.visibility=acabou?'hidden':'visible';
+ // pop-up aparece após 10s piscando
+ const querPop=acabou&&over>=10000;
+ if(querPop&&!popAberto&&$('sessao').classList.contains('on'))abrePop();
+ if(!acabou&&popAberto)fechaPop();
+ // montagem + pgm
+ $('m-data').textContent=DIAS[pq.getDay()]+', '+d2(pq.getDate())+'/'+d2(pq.getMonth()+1);
+ $('m-hora').textContent=hhmm(pq);
+ digitos(acabou?'0:00:00':relogio(rem),$('p-reg'));$('p-cli').textContent=SESINFO.cliente;
+}
+
+/* ---- pop-up fim de sessão ---- */
+function abrePop(){popAberto=true;$('pop').className='on';$('pop-enc').focus({preventScroll:true})}
+function fechaPop(){popAberto=false;$('pop').className='';}
+function escolheAdd(min){SES.fim+=min*MIN;guarda();fechaPop();tic()}
+
+/* ---- navegação ---- */
+let atual='',volta={};
+function foco(scope){const b=scope.querySelector('button');if(b)b.focus({preventScroll:true})}
+function ir(id){
+ const a=document.activeElement;if(atual&&a&&$(atual).contains(a))volta[atual]=a;
+ [].forEach.call(document.querySelectorAll('.tela'),s=>s.classList.toggle('on',s.id===id));
+ atual=id;if(id!=='sessao'&&popAberto)fechaPop();if(id==='clientes'){clSel=-1;clRender()}tic();
+ const alvo=volta[id]&&document.contains(volta[id])&&volta[id].offsetParent?volta[id]:$(id).querySelector('button');
+ if(alvo)alvo.focus({preventScroll:true});
+}
+function campo(){return popAberto?$('pop'):$(atual)}
+function mover(k){
+ const bs=[].filter.call(campo().querySelectorAll('button'),b=>b.offsetParent),a=document.activeElement;
+ if(bs.indexOf(a)<0)return bs[0]&&bs[0].focus({preventScroll:true});
+ const c=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},o=c(a);
+ const h=k==='ArrowLeft'||k==='ArrowRight';let m=null,mv=1e9;
+ bs.forEach(b=>{if(b===a)return;const p=c(b),dx=p[0]-o[0],dy=p[1]-o[1];
+  const fr=k==='ArrowRight'?dx:k==='ArrowLeft'?-dx:k==='ArrowDown'?dy:-dy,la=h?Math.abs(dy):Math.abs(dx);
+  if(fr<4||(h&&la>fr*1.4))return;const v=fr+la*(h?3:1.2);if(v<mv){mv=v;m=b}});
+ if(m)m.focus({preventScroll:true});
+}
+function voltar(){if(popAberto)return;if(atual==='clientes'&&clSel>=0){clSel=-1;clRender();foco($('clientes'));return}ir('inicio')}
+function tecla(k){if(k.indexOf('Arrow')===0){mover(k);return 1}
+ if(k==='Escape'||k==='Backspace'||k==='GoBack'){voltar();return 1}return 0}
+document.addEventListener('keydown',e=>{if(tecla(e.key))e.preventDefault()});
+$('remoto').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+ if(k!=='Enter')return tecla(k);const a=document.activeElement;if(a&&(campo().contains(a)))a.click();else mover('ArrowDown')});
+
+function avisa(t){const a=$('aviso');a.textContent=t;a.style.display='block';clearTimeout(avisa.t);avisa.t=setTimeout(()=>a.style.display='none',3800)}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tile){const x=b.dataset.tile;
+   if(x==='apps')return avisa('na TV, este botão vai abrir a sua interface de apps (YouTube, Netflix, HBO…).');
+   return ir(x)}
+ if(b.dataset.ir)return ir(b.dataset.ir);
+ if(b.dataset.i!=null){feitos[b.dataset.i]=!feitos[b.dataset.i];return marca()}
+ if(b.dataset.add!=null)return escolheAdd(+b.dataset.add);
+ if(b.dataset.cl!=null){clSel=+b.dataset.cl;clRender();foco($('clientes'));return}
+ if(b.dataset.op!=null)return avisa('aqui abriria "'+b.dataset.op+'" — mídia real entra depois (nuvem ou pendrive).');
+ if(b.id==='cl-voltar'){if(clSel>=0){clSel=-1;clRender();foco($('clientes'))}else ir('inicio');return}
+ if(b.id==='pop-enc'){fechaPop();SES={ini:now(),fim:now()+120*MIN};guarda();ir('inicio')}
+ if(b.id==='pop-add'){$('pop').className='on add';foco($('pop').querySelector('.opts'))}
+ if(b.id==='pop-pers'){cval=30;$('c-val').textContent='30 min';$('pop').className='on add custom2';$('c-mais').focus({preventScroll:true})}
+ if(b.id==='c-menos'){cval=Math.max(15,cval-15);$('c-val').textContent=cval<60?cval+' min':(cval/60)+(cval%60?'h'+d2(cval%60):' h')}
+ if(b.id==='c-mais'){cval=Math.min(360,cval+15);$('c-val').textContent=cval<60?cval+' min':(cval/60)+(cval%60?'h'+d2(cval%60):' h')}
+ if(b.id==='c-ok')return escolheAdd(cval);
+});
+
+function escala(){const w=innerWidth,h=innerHeight,pe=h>w&&w<900,k=pe?w/1280:Math.min(w/1280,h/720);
+ document.body.classList.toggle('pe',pe);$('palco').style.transform='scale('+k+')';
+ $('caixa').style.width=1280*k+'px';$('caixa').style.height=720*k+'px';$('caixa').style.marginTop=pe?'0':Math.max(0,(h-720*k)/2)+'px'}
+addEventListener('resize',escala);
+const av=document.createElement('div');av.id='aviso';av.className='abs';av.style.cssText='left:240px;top:40px;width:800px;padding:20px 28px;border-radius:14px;background:var(--claro);color:#0f1a04;display:none;text-align:center;font-weight:600;z-index:9';$('palco').appendChild(av);
+planta();escala();ir('inicio');setInterval(tic,500);
+}
+</script>
+</body>
+</html>
